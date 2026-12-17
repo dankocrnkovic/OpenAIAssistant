@@ -1,6 +1,7 @@
 """Tests for swapping the context block and building the request body."""
 
 from openai_assistant.prompt import (
+    VOICE_RULES,
     ha_context_block,
     language_note,
     our_context_block,
@@ -20,8 +21,14 @@ def test_block_is_swapped_and_the_rest_kept():
     old = ha_context_block(DYNAMIC, YAML)
     new = our_context_block("POLICY", "COMPACT")
     out = swap_block(_system(old), old, new)
-    assert out == _system("POLICY\nCOMPACT")
+    assert out == _system(f"POLICY\n{VOICE_RULES}\nCOMPACT")
     assert "MUST" not in out
+
+
+def test_voice_rules_cover_questions_unclear_commands_and_parallel_tools():
+    assert "treba li" in VOICE_RULES
+    assert "did not catch it" in VOICE_RULES
+    assert "same step" in VOICE_RULES
 
 
 def test_already_swapped_prompt_is_left_alone():

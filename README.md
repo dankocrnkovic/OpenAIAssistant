@@ -25,6 +25,11 @@ This integration:
   The model answers state questions from it, without tools.
 - **Replaces the "MUST use the tool" instruction** with one that says to use
   the snapshot and call `GetLiveContext` only for what it lacks.
+- **Adds rules for voice.** A question such as "should I water the flowers"
+  is answered, not carried out; an unclear command or one that names a
+  device that does not exist gets "did not catch that" instead of a guess;
+  several changes go out as tool calls in one step. The snapshot also carries
+  the date and weekday, so date questions need no tool.
 - **Writes a compact device list.** Each area's other names appear once, and
   the devices are listed under their area.
 - **Keeps the cache warm.** The instructions and the device list do not change
@@ -92,6 +97,47 @@ logger:
   logs:
     custom_components.openai_assistant: debug
 ```
+
+## Token use and cost
+
+Measured on one home (about 80 exposed entities, 49 tools, `gpt-6-luna`,
+reasoning off) in December 2026, against the built-in OpenAI integration with
+the same model and instructions.
+
+| | Built-in integration | OpenAI Assistant |
+|---|---|---|
+| Input tokens per request | about 7,300 | about 6,100–6,700, including the live snapshot (400–500) |
+| Cached input tokens, new conversation | 0 | about 5,300–5,700 |
+| Requests for a question about the home | 2–4 (one per tool round) | 1 |
+| Example: "are all windows closed and how warm is it" | 4 tool calls, 3 rounds, 7.8 s | no tool, 1 round, first text after 1.7 s |
+
+Where the savings come from:
+
+- **Fewer requests.** Every tool round sends the whole prompt again. With the
+  live state in the request, questions about the home are answered in one
+  request instead of two to four.
+- **The cache works across conversations.** Most voice questions start a new
+  conversation. Without a cache breakpoint OpenAI cached only whole requests,
+  so the built-in integration paid full price for the whole prompt on almost
+  every question. With the breakpoint, about 90 % of the input comes from the
+  cache.
+- **A shorter device list.** Listing each area's other names once and the
+  devices under their area takes about 1,500–2,000 fewer tokens than Home
+  Assistant's YAML list, which pays for the live snapshot with room to spare.
+
+Rough cost of one question about the home, counted in full-price input
+tokens (cached tokens cost 0.1× on GPT-5.6 and later models; writing to the
+cache costs 1.25×, once per prompt and cache lifetime of 30 minutes):
+
+- built-in integration: about 15,000–30,000;
+- OpenAI Assistant: about 1,000–1,500.
+
+That is roughly ten times cheaper. A command that changes something still
+needs two rounds (the tool call and the reply), but the second round comes
+almost entirely from the cache. Output stays small either way (10–70 tokens
+per reply). These figures are estimates from the `stats` of a test session;
+the cache prices are from OpenAI's announcement of the 12-hour cache as
+reported by third parties, so check the current pricing page.
 
 ## Errors
 

@@ -203,7 +203,9 @@ class OpenAIAssistantConversationEntity(
         if not live:
             return None
         states = async_get_exposed_entities(self.hass, assistant, include_state=True)
-        return live_snapshot(states.values(), dt_util.now().strftime("%H:%M:%S")) or None
+        # Date and weekday too, so "what day is it" needs no tool round.
+        now = dt_util.now().strftime("%A %Y-%m-%d, %H:%M:%S")
+        return live_snapshot(states.values(), now) or None
 
     async def _async_run(
         self,
