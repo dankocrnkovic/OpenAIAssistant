@@ -1,0 +1,93 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "OpenAI Assistant",
+        "description": "A conversation agent for voice: Home Assistant's tools, a compact device list and the live state of the home with every message. The key is checked by listing the models.",
+        "data": {
+          "api_key": "OpenAI API key"
+        },
+        "data_description": {
+          "api_key": "A key of the OpenAI project that should pay for the assistant."
+        }
+      },
+      "reauth_confirm": {
+        "title": "OpenAI rejected the key",
+        "description": "Enter a valid OpenAI API key.",
+        "data": {
+          "api_key": "OpenAI API key"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "OpenAI rejected the key.",
+      "quota_exceeded": "The OpenAI account has no credit left.",
+      "cannot_connect": "Cannot reach OpenAI. Check the network.",
+      "unknown": "Unexpected error, see the log."
+    },
+    "abort": {
+      "already_configured": "This key is already configured.",
+      "reauth_successful": "The key was updated."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "OpenAI Assistant settings",
+        "description": "Saving reloads the integration.",
+        "data": {
+          "prompt": "Instructions",
+          "llm_hass_api": "AI tools",
+          "reply_language": "Reply language",
+          "live_state": "Send the live state with every message",
+          "compact_context": "Compact device list",
+          "chat_model": "Model",
+          "reasoning_effort": "Reasoning effort",
+          "verbosity": "Verbosity",
+          "service_tier": "Service tier",
+          "max_tokens": "Maximum tokens in a reply",
+          "temperature": "Temperature",
+          "top_p": "Top P",
+          "store_responses": "Store requests and responses in OpenAI"
+        },
+        "data_description": {
+          "prompt": "How the assistant should answer. This can be a template.",
+          "llm_hass_api": "Device control only reaches the entities exposed to voice assistants.",
+          "reply_language": "For example English. With every message the model is reminded to reply in this language, whatever language the user speaks. Empty: no reminder.",
+          "live_state": "The current state of every exposed entity goes with each message, so the model rarely needs a tool to read it. Off: the model must ask Home Assistant for every state, as with the built-in OpenAI integration.",
+          "compact_context": "Lists each area's other names once instead of after every device, which makes the prompt much shorter.",
+          "chat_model": "For example gpt-6-luna.",
+          "reasoning_effort": "None is fastest. Only models that reason use it.",
+          "temperature": "Used only when reasoning is off or the model does not reason.",
+          "top_p": "Used only when reasoning is off or the model does not reason.",
+          "store_responses": "Makes requests visible in the OpenAI dashboard logs."
+        }
+      }
+    }
+  },
+  "selector": {
+    "reasoning_effort": {
+      "options": {
+        "none": "None",
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      }
+    },
+    "verbosity": {
+      "options": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+      }
+    },
+    "service_tier": {
+      "options": {
+        "auto": "Auto",
+        "default": "Default",
+        "flex": "Flex (cheaper, slower)",
+        "priority": "Priority (faster, more expensive)"
+      }
+    }
+  }
+}

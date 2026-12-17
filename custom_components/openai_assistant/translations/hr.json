@@ -1,0 +1,93 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "OpenAI Assistant",
+        "description": "Agent za razgovor glasom: alati Home Assistanta, sažeti popis uređaja i trenutno stanje kuće uz svaku poruku. Ključ se provjerava dohvatom popisa modela.",
+        "data": {
+          "api_key": "OpenAI API ključ"
+        },
+        "data_description": {
+          "api_key": "Ključ OpenAI projekta koji plaća asistenta."
+        }
+      },
+      "reauth_confirm": {
+        "title": "OpenAI je odbio ključ",
+        "description": "Unesite ispravan OpenAI API ključ.",
+        "data": {
+          "api_key": "OpenAI API ključ"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "OpenAI je odbio ključ.",
+      "quota_exceeded": "Na OpenAI računu nema više kredita.",
+      "cannot_connect": "OpenAI nije dostupan. Provjerite mrežu.",
+      "unknown": "Neočekivana greška, pogledajte log."
+    },
+    "abort": {
+      "already_configured": "Ovaj ključ je već postavljen.",
+      "reauth_successful": "Ključ je promijenjen."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Postavke OpenAI Assistanta",
+        "description": "Spremanje ponovno učitava integraciju.",
+        "data": {
+          "prompt": "Upute",
+          "llm_hass_api": "AI alati",
+          "reply_language": "Jezik odgovora",
+          "live_state": "Uz svaku poruku pošalji trenutno stanje",
+          "compact_context": "Sažeti popis uređaja",
+          "chat_model": "Model",
+          "reasoning_effort": "Razina razmišljanja",
+          "verbosity": "Opširnost",
+          "service_tier": "Razina usluge",
+          "max_tokens": "Najviše tokena u odgovoru",
+          "temperature": "Temperatura",
+          "top_p": "Top P",
+          "store_responses": "Spremaj zahtjeve i odgovore kod OpenAI-ja"
+        },
+        "data_description": {
+          "prompt": "Kako asistent treba odgovarati. Može biti predložak.",
+          "llm_hass_api": "Upravljanje uređajima doseže samo entitete izložene glasovnim asistentima.",
+          "reply_language": "Na primjer English. Uz svaku poruku model dobiva podsjetnik da odgovara na tom jeziku, na kojem god jeziku korisnik govori. Prazno: bez podsjetnika.",
+          "live_state": "Trenutno stanje svih izloženih entiteta ide uz svaku poruku, pa model rijetko treba alat da ga pročita. Isključeno: model za svako stanje mora pitati Home Assistant, kao kod ugrađene OpenAI integracije.",
+          "compact_context": "Druge nazive svake prostorije navodi jednom umjesto uz svaki uređaj, pa je prompt znatno kraći.",
+          "chat_model": "Na primjer gpt-6-luna.",
+          "reasoning_effort": "Bez razmišljanja je najbrže. Koristi se samo kod modela koji razmišljaju.",
+          "temperature": "Koristi se samo kad je razmišljanje isključeno ili model ne razmišlja.",
+          "top_p": "Koristi se samo kad je razmišljanje isključeno ili model ne razmišlja.",
+          "store_responses": "Zahtjevi su tada vidljivi u logovima na OpenAI portalu."
+        }
+      }
+    }
+  },
+  "selector": {
+    "reasoning_effort": {
+      "options": {
+        "none": "Bez razmišljanja",
+        "low": "Niska",
+        "medium": "Srednja",
+        "high": "Visoka"
+      }
+    },
+    "verbosity": {
+      "options": {
+        "low": "Niska",
+        "medium": "Srednja",
+        "high": "Visoka"
+      }
+    },
+    "service_tier": {
+      "options": {
+        "auto": "Automatski",
+        "default": "Zadana",
+        "flex": "Flex (jeftinije, sporije)",
+        "priority": "Priority (brže, skuplje)"
+      }
+    }
+  }
+}

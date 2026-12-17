@@ -1,0 +1,13 @@
+{
+  "domain": "openai_assistant",
+  "name": "OpenAI Assistant",
+  "after_dependencies": ["assist_pipeline", "intent", "llm"],
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": ["conversation"],
+  "documentation": "https://platform.openai.com/docs/api-reference/responses",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "requirements": [],
+  "version": "0.1.0"
+}
