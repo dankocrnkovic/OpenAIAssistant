@@ -87,6 +87,16 @@ def _incomplete_reason(response: dict[str, Any]) -> str:
     }.get(reason, reason)
 
 
+def _error_text(error: Any, fallback: str = "unknown error") -> str:
+    """The redacted message of an error object, with its code or type."""
+    if not isinstance(error, dict):
+        return fallback
+    message = str(error.get("message") or fallback)
+    if code := error.get("code") or error.get("type"):
+        message = f"{message} [{code}]"
+    return redact(message)
+
+
 def _ends_with_empty_message(response: dict[str, Any]) -> bool:
     """The model answered with an explicitly empty text (a silent reply)."""
     output = response.get("output") or []
@@ -184,11 +194,15 @@ async def transform(
         elif kind == "response.failed":
             response = event.get("response") or {}
             error = response.get("error") or {}
-            message = redact(str(error.get("message") or "unknown reason"))
+            message = _error_text(error, "unknown reason")
             raise ResponseError(f"OpenAI response failed: {message}")
 
         elif kind == "error":
-            message = redact(str(event.get("message") or "unknown error"))
+            # The API reference puts code and message on the event itself, but
+            # an error event on 2026-12-18 had no top-level message ("unknown
+            # error" was all we logged): read a nested "error" object first.
+            nested = event.get("error")
+            message = _error_text(nested if isinstance(nested, dict) else event)
             raise ResponseError(f"OpenAI response error: {message}")
 
     raise ResponseError("OpenAI response ended without completing")

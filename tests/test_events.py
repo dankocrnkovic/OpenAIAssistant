@@ -140,6 +140,45 @@ async def test_failed_and_error_events_are_redacted():
     assert "SENTINEL" not in str(info.value)
 
 
+async def test_error_event_with_nested_error_keeps_message_and_code():
+    event = {
+        "type": "error",
+        "sequence_number": 2,
+        "error": {
+            "type": "invalid_request_error",
+            "code": "invalid_value",
+            "message": f"No tool call found {KEY}",
+            "param": "input",
+        },
+    }
+    with pytest.raises(ResponseError) as info:
+        await _pieces([event])
+    text = str(info.value)
+    assert "No tool call found" in text
+    assert "[invalid_value]" in text
+    assert "SENTINEL" not in text
+
+
+async def test_error_event_with_top_level_fields_keeps_message_and_code():
+    event = {"type": "error", "code": "server_error", "message": "Something went wrong"}
+    with pytest.raises(ResponseError, match=r"Something went wrong \[server_error\]"):
+        await _pieces([event])
+
+
+async def test_error_event_without_details_says_unknown():
+    with pytest.raises(ResponseError, match="unknown error"):
+        await _pieces([{"type": "error"}])
+
+
+async def test_failed_response_keeps_code():
+    failed = {
+        "type": "response.failed",
+        "response": {"error": {"code": "server_error", "message": "boom"}},
+    }
+    with pytest.raises(ResponseError, match=r"boom \[server_error\]"):
+        await _pieces([failed])
+
+
 async def test_stream_that_stops_early_raises():
     with pytest.raises(ResponseError, match="without completing"):
         await _pieces(text_events("half"))
