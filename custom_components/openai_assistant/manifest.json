@@ -6,6 +6,9 @@
     "intent",
     "llm"
   ],
+  "categories": [
+    "ai_voice.ai_models"
+  ],
   "codeowners": [
     "@dankocrnkovic"
   ],

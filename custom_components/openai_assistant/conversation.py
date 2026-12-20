@@ -1,20 +1,19 @@
 """The conversation agent: Home Assistant's tools, our own context."""
 
-import logging
 from collections.abc import AsyncIterator, Callable
+import logging
 from typing import Any, Literal, override
 
 import probatio
+
 from homeassistant.components import conversation
 from homeassistant.const import MATCH_ALL
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry as dr
-from homeassistant.helpers import llm
+from homeassistant.helpers import device_registry as dr, llm
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.json import json_dumps
-from homeassistant.util import dt as dt_util
-from homeassistant.util import yaml as yaml_util
+from homeassistant.util import dt as dt_util, yaml as yaml_util
 
 from . import OpenAIAssistantConfigEntry, entry_setting, entry_settings
 from .client import AuthError, BadRequestError, OpenAIError

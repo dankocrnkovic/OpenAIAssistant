@@ -6,8 +6,8 @@ Headers and bodies of all requests are recorded.
 """
 
 import asyncio
-import json
 from dataclasses import dataclass, field
+import json
 from typing import Any
 
 from aiohttp import web

@@ -6,10 +6,10 @@ a reasoning item to send back next time, and the end of the response.
 Home Assistant runs a tool as soon as its call arrives.
 """
 
-import json
-import time
 from collections.abc import AsyncIterable, AsyncIterator, Callable
 from dataclasses import dataclass, field
+import json
+import time
 from typing import Any
 
 from .client import ResponseError, redact

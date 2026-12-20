@@ -1,7 +1,7 @@
 """Tests for turning streamed events into pieces."""
 
 import pytest
-from fake_openai import KEY, completed_event, text_events, tool_events
+
 from openai_assistant.client import ResponseError
 from openai_assistant.events import (
     Finished,
@@ -11,6 +11,8 @@ from openai_assistant.events import (
     ToolCall,
     transform,
 )
+
+from fake_openai import KEY, completed_event, text_events, tool_events
 
 
 async def _aiter(items):

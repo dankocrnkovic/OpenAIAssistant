@@ -5,8 +5,8 @@ content, tool_calls, tool_call_id, tool_name, result, native), so it is
 tested without Home Assistant.
 """
 
-import json
 from collections.abc import Callable, Iterable
+import json
 from typing import Any
 
 

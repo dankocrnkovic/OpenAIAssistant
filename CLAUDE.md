@@ -13,7 +13,7 @@ The venv is Python 3.14 (the code uses 3.14-only syntax such as `except TypeErro
 ```powershell
 .venv/Scripts/python -m pytest                                 # all tests (no HA, no OpenAI)
 .venv/Scripts/python -m pytest tests/test_events.py -k name    # one test
-.venv/Scripts/ruff check .                                      # no project ruff config; defaults
+.venv/Scripts/ruff check .                                      # ruff.toml: HA import order, RUF012 off
 ```
 
 `pytest.ini` sets `asyncio_mode = auto`, so async tests need no marker. To check HA APIs, read the source of the matching `homeassistant` wheel from PyPI (key files: `components/conversation/chat_log.py`, `components/openai_conversation/entity.py`, `components/homeassistant/llm.py`, `components/llm/__init__.py`).
@@ -36,6 +36,7 @@ The venv is Python 3.14 (the code uses 3.14-only syntax such as `except TypeErro
 
 ## Other
 
-- Icons: `brand/dark_icon.png` (white glyph) and `brand/icon.png` (dark glyph) come from `tools/icon_source.png`; regenerate with `tools/make_icon.py` (needs Pillow, e.g. `../AzureSpeech/.venv/Scripts/python tools/make_icon.py`). HA 2026.12 serves `brand/` images of custom integrations itself.
+- Icons: `brand/icon.png` (256 px) and `brand/icon@2x.png` (512 px), drawn by `tools/make_icon.py` (needs Pillow, e.g. `../AzureSpeech/.venv/Scripts/python tools/make_icon.py`): a white house with sound bars on a violet rounded square, with the OpenAI glyph (`tools/icon_source.png`) only as a small badge in the corner, so the icon does not pass for OpenAI's own. One icon serves both themes (HA falls back from `dark_icon.png` to `icon.png`). HA 2026.12 serves `brand/` images of custom integrations itself.
 - User-visible strings live in `strings.json` with `translations/en.json` and `translations/hr.json`; keep all three in sync.
+- Published at https://github.com/dankocrnkovic/OpenAIAssistant and installed through HACS (`hacs.json`, releases only, needs HA 2026.12). `.github/workflows/validate.yml` runs tests, ruff (versions pinned in `requirements_test.txt`), hassfest and the HACS action on pushes to `main`, pull requests and weekly; `release.yml` runs on a `v*` tag, reuses validate.yml without the HACS job (`skip_hacs: true`), requires the tag to equal `version` in `manifest.json`, and publishes `openai_assistant.zip` (the integration folder's contents) as a GitHub release. Same setup as `../AzureSpeech`.
 - The companion speech integration is in `../AzureSpeech` (domain `azure_speech`, STT/TTS); this repo follows its conventions.

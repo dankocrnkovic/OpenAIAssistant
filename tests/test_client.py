@@ -1,9 +1,9 @@
 """Tests for the Responses API client against the fake server."""
 
 import aiohttp
-import pytest
 from aiohttp.test_utils import TestServer
-from fake_openai import KEY, FakeOpenAI, completed_reply
+import pytest
+
 from openai_assistant import client as client_module
 from openai_assistant.client import (
     AuthError,
@@ -16,6 +16,8 @@ from openai_assistant.client import (
     classify_http_error,
     redact,
 )
+
+from fake_openai import KEY, FakeOpenAI, completed_reply
 
 
 @pytest.fixture

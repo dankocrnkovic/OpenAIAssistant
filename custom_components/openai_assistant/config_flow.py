@@ -1,10 +1,11 @@
 """Config flow for OpenAI Assistant: API key, options, reauth."""
 
-import logging
 from collections.abc import Mapping
+import logging
 from typing import Any, override
 
 import probatio
+
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -163,7 +164,7 @@ class OpenAIAssistantConfigFlow(ConfigFlow, domain=DOMAIN):
     @staticmethod
     @callback
     @override
-    def async_get_options_flow(config_entry: ConfigEntry) -> "OpenAIAssistantOptionsFlow":
+    def async_get_options_flow(config_entry: ConfigEntry) -> OpenAIAssistantOptionsFlow:
         """Return the options flow."""
         return OpenAIAssistantOptionsFlow()
 

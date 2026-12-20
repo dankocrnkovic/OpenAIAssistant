@@ -10,9 +10,22 @@ web search or attachments.
 
 > This is an independent, community-made integration. It is not affiliated
 > with, endorsed by or supported by OpenAI or the Home Assistant project.
-> "OpenAI" and its logo are trademarks of OpenAI; they are used here only to
-> say which service the integration talks to. You need your own OpenAI API
+> "OpenAI" and its logo (the small badge on the integration's icon) are
+> trademarks of OpenAI; they are used here only to say which service the
+> integration talks to. You need your own OpenAI API
 > key and pay OpenAI for its use.
+
+## Quick install
+
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dankocrnkovic&repository=OpenAIAssistant&category=integration)
+
+1. Select the button above to open this repository in HACS on your Home Assistant, or add `https://github.com/dankocrnkovic/OpenAIAssistant` as a custom repository of type **Integration** in HACS.
+2. Select **Download**, then restart Home Assistant.
+3. Add the integration:
+
+   [![Open your Home Assistant instance and start setting up OpenAI Assistant.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=openai_assistant)
+
+You need an OpenAI API key (see [Requirements](#requirements)). [Installation](#installation) has the details and the manual way.
 
 ## Why
 
@@ -53,21 +66,35 @@ update changes how its block is written and it cannot be found, the prompt is
 sent as Home Assistant wrote it (a warning is logged once) and the snapshot is
 still added.
 
+## Requirements
+
+- Home Assistant 2026.12 or later. The integration uses Python 3.14 syntax and Home Assistant 2026.12's conversation and config entry APIs.
+- An OpenAI API key from the [OpenAI platform](https://platform.openai.com/api-keys), in a project with credit. A key of a separate project makes the assistant's usage easy to follow in the OpenAI dashboard.
+
+No extra Python packages are installed: the Responses API is called directly over Home Assistant's aiohttp session.
+
 ## Installation
 
-1. Copy `custom_components/openai_assistant` from this repository to
-   `/config/custom_components/openai_assistant` on the Home Assistant host.
-2. Restart Home Assistant.
-3. Settings → Devices & services → Add integration → **OpenAI Assistant**, and
-   enter an OpenAI API key. The key is checked by listing the models.
-4. Open the integration's **Configure** dialog and paste your instructions
-   (prompt).
-5. In Settings → Voice assistants, pick **OpenAI Assistant** as the
-   conversation agent of a pipeline. Keep "Prefer handling commands locally"
-   on: simple commands then never reach OpenAI.
+### With HACS
 
-Requires Home Assistant 2026.12 or newer. No extra Python packages: the
-Responses API is called directly over Home Assistant's aiohttp session.
+The integration isn't in the HACS default list yet, so add this repository as a custom repository:
+
+1. Use the **Open in HACS** button in [Quick install](#quick-install), or in HACS open **⋮ → Custom repositories**, enter `https://github.com/dankocrnkovic/OpenAIAssistant`, choose the type **Integration** and select **Add**.
+2. Find **OpenAI Assistant** in HACS, select **Download**, and pick the latest release.
+3. Restart Home Assistant.
+
+HACS offers only published releases, not the default branch, and shows new releases as updates.
+
+### Manually
+
+1. Download `openai_assistant.zip` from the latest [release](https://github.com/dankocrnkovic/OpenAIAssistant/releases) and unpack it into `<config>/custom_components/openai_assistant/`, so that you have `<config>/custom_components/openai_assistant/manifest.json`. You can do this with the Samba share, the File editor / Studio Code Server add-ons, or SSH.
+2. Restart Home Assistant.
+
+### Setting it up
+
+1. Go to **Settings → Devices & services → Add integration**, search for **OpenAI Assistant** and enter the API key. The key is checked by listing the models.
+2. Open the integration's **Configure** dialog and paste your instructions (prompt); see [Recommended instructions](#recommended-instructions).
+3. In **Settings → Voice assistants**, pick **OpenAI Assistant** as the conversation agent of an assistant. Keep **Prefer handling commands locally** on: simple commands then never reach OpenAI.
 
 ## Options
 
@@ -201,6 +228,41 @@ errors end the turn with "Error talking to OpenAI" and a short code (`quota`,
 `rate_limited`, `bad_request`, `server`, `network`, `timeout`, `response`) in
 the log. The API key is only sent in the Authorization header and never logged;
 OpenAI's error texts are redacted before they are kept.
+
+## Uninstalling
+
+1. In **Settings → Voice assistants**, switch any assistant that uses OpenAI Assistant to another conversation agent.
+2. Go to **Settings → Devices & services → OpenAI Assistant → ⋮ → Delete**.
+3. Remove OpenAI Assistant in HACS, or delete `<config>/custom_components/openai_assistant` if you installed it manually, and restart Home Assistant.
+
+## Development
+
+The core logic doesn't depend on Home Assistant and is tested against a local fake OpenAI server. Neither Home Assistant nor an OpenAI key is needed to run the tests, only Python 3.14:
+
+```powershell
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements_test.txt
+.venv/Scripts/python -m pytest
+.venv/Scripts/ruff check .
+```
+
+`tools/make_icon.py` (needs Pillow) regenerates `brand/icon.png` (256 px) and `brand/icon@2x.png` (512 px).
+
+### Checks and releases
+
+The **Validate** workflow runs on every push to `main`, on pull requests and once a week. It runs the tests and Ruff on Python 3.14, Home Assistant's `hassfest`, and the HACS checks.
+
+To publish a release:
+
+1. Set `version` in `custom_components/openai_assistant/manifest.json`, for example `0.2.0`, and commit it.
+2. Tag the commit with the same version and push the tag:
+
+   ```powershell
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+
+The **Release** workflow then runs the tests, Ruff and hassfest. It skips the HACS checks, which look at the GitHub repository rather than the code. It stops if the tag and the manifest version differ. Otherwise it builds `openai_assistant.zip` from the integration folder and publishes a GitHub release with notes generated from the commits.
 
 ## License
 

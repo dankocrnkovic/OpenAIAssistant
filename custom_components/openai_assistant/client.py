@@ -8,10 +8,10 @@ API are redacted before they are kept.
 """
 
 import asyncio
+from collections.abc import AsyncIterator
 import json
 import logging
 import re
-from collections.abc import AsyncIterator
 from typing import Any
 
 import aiohttp
