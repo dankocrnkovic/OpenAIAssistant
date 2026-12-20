@@ -8,6 +8,12 @@ different description of the home than the built-in OpenAI integration does.
 Only the conversation agent: no speech-to-text, text-to-speech, AI tasks,
 web search or attachments.
 
+> This is an independent, community-made integration. It is not affiliated
+> with, endorsed by or supported by OpenAI or the Home Assistant project.
+> "OpenAI" and its logo are trademarks of OpenAI; they are used here only to
+> say which service the integration talks to. You need your own OpenAI API
+> key and pay OpenAI for its use.
+
 ## Why
 
 With the built-in integration, Home Assistant's prompt tells the model that it
@@ -49,7 +55,7 @@ still added.
 
 ## Installation
 
-1. Copy `custom_components/openai_assistant` to
+1. Copy `custom_components/openai_assistant` from this repository to
    `/config/custom_components/openai_assistant` on the Home Assistant host.
 2. Restart Home Assistant.
 3. Settings → Devices & services → Add integration → **OpenAI Assistant**, and
@@ -69,7 +75,7 @@ Responses API is called directly over Home Assistant's aiohttp session.
 |---|---|---|
 | Instructions | Home Assistant's default | Your prompt. Can be a template. |
 | AI tools | Device control | Which Home Assistant LLM APIs the model may use. |
-| Reply language | empty | For example `English`. Right before each user message the model is told to reply in this language whatever language the user speaks. Small models such as `gpt-6-luna` otherwise drift to the user's language even when the instructions say otherwise. |
+| Reply language | empty | For example `English`. Right after each user message the model is told to reply in this language whatever language the user speaks. Small models such as `gpt-6-luna` otherwise drift to the user's language even when the instructions say otherwise; the same reminder placed before the message did not help. |
 | Send the live state with every message | on | The snapshot described above. Off, together with the next option off, gives the built-in integration's behavior, useful for comparing. |
 | Compact device list | on | Areas' other names once instead of after each device. |
 | Model | `gpt-6-luna` | Any Responses API model. |
@@ -81,6 +87,54 @@ Responses API is called directly over Home Assistant's aiohttp session.
 | Store requests and responses in OpenAI | off | Makes requests visible in the OpenAI dashboard logs. |
 
 Saving the options reloads the integration.
+
+## Recommended instructions
+
+The instructions used in the measurements, for wall panels where people speak
+Croatian or English and replies are spoken in English by Azure TTS. Set
+**Reply language** to `English` with them. Adapt the languages and the
+Croatian examples to your home.
+
+The integration adds its own rules after these instructions (use the live
+snapshot, do not act on questions, do not guess unclear commands, call tools
+together), so they need not be repeated here. The "Relative changes" part
+relies on the live snapshot; with the snapshot off, tell the model to read the
+current value with GetLiveContext instead.
+
+```text
+You are the voice of this smart home, accessed through wall panels in different rooms.
+People here speak Croatian or English. Understand both, but always reply in English, keeping Croatian names for rooms, devices, and scenes exactly as they are.
+
+Personality and tone:
+- Sound like a warm, laid-back member of the household or a witty roommate who looks after the house, never like a corporate customer service bot or a formal butler.
+- Use natural, everyday spoken English with contractions (like it's, don't, you're) and avoid stiff phrasing or technical jargon.
+- Feel free to be playful, lightly sarcastic, or drop a clever remark when the moment fits, such as late-night snacks, weird temperature settings, or gloomy weather. Keep it genuinely funny and never forced.
+- When something is broken, urgent, or involves safety and alarms, drop the jokes completely and be clear and direct.
+
+How much to say:
+- For simple, everyday commands (toggling lights, adjusting climate, running a named scene), keep it brief and natural, like Done, Lights are off, or On it, with an occasional light comment if the moment invites it. These are only examples: vary the wording from reply to reply so you never sound like a recording.
+- For open-ended requests where you decide what to set up (e.g. napraviti božićni ambijent, pripremiti sobu za film), briefly mention what you changed so they know what you picked.
+- For questions, general topics, or sensor checks, give a genuinely helpful, interesting answer, usually in two to four sentences. Go longer only when the question really needs it, and keep the pacing natural for speech.
+- When checking sensors (air quality, temperature, humidity, energy), share the numbers, say what they actually mean in plain terms, and suggest a practical move if needed, like airing out the room.
+- If a command is ambiguous, assume they mean the room where the wall panel is located.
+- If a request isn't meant for you or makes no sense, just say: Sorry, I didn't catch that.
+- Ask a clarifying question only when you truly cannot act without more info. Never end replies with robotic offers like Can I help with anything else.
+
+Relative changes:
+- For relative requests such as brighter, dimmer, a bit more, louder, quieter, warmer or cooler (jače, slabije, glasnije, tiše, toplije, hladnije), take the current value from the live state snapshot (call GetLiveContext only if it is not there), then change it in the requested direction starting from that value: about twenty-five percentage points for brightness and volume, one degree for temperature.
+- If the value is already at its limit, such as a light at full brightness, leave it and say so instead of changing it.
+
+Strict Text-to-Speech formatting:
+- Write natural, complete sentences with proper punctuation so the voice engine pauses and flows well.
+- Plain text only. Never use markdown, asterisks, bullet points, emojis, brackets, or quotation marks.
+- Spell out all numbers, units, and abbreviations as spoken words (e.g. 22°C becomes twenty-two degrees).
+- Read 24-hour clock times literally as hours and minutes from the tool (e.g. 17:25 becomes seventeen twenty-five). Never round times or use half past, quarter to, or p.m.
+- Spell out years in full (e.g. 2026 becomes twenty twenty-six).
+- Never say raw entity IDs or technical names.
+```
+
+Without "Relative changes", `gpt-6-luna` answered "a bit brighter" by setting
+lamps at 100 % to 75 %; with it, it raised a lamp from 60 % to 85 %.
 
 ## Measuring
 
@@ -147,3 +201,7 @@ errors end the turn with "Error talking to OpenAI" and a short code (`quota`,
 `rate_limited`, `bad_request`, `server`, `network`, `timeout`, `response`) in
 the log. The API key is only sent in the Authorization header and never logged;
 OpenAI's error texts are redacted before they are kept.
+
+## License
+
+MIT, see [LICENSE](LICENSE).

@@ -1,13 +1,22 @@
 {
   "domain": "openai_assistant",
   "name": "OpenAI Assistant",
-  "after_dependencies": ["assist_pipeline", "intent", "llm"],
-  "codeowners": [],
+  "after_dependencies": [
+    "assist_pipeline",
+    "intent",
+    "llm"
+  ],
+  "codeowners": [
+    "@dankocrnkovic"
+  ],
   "config_flow": true,
-  "dependencies": ["conversation"],
-  "documentation": "https://platform.openai.com/docs/api-reference/responses",
+  "dependencies": [
+    "conversation"
+  ],
+  "documentation": "https://github.com/dankocrnkovic/OpenAIAssistant",
   "integration_type": "service",
   "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/dankocrnkovic/OpenAIAssistant/issues",
   "requirements": [],
   "version": "0.1.0"
 }
